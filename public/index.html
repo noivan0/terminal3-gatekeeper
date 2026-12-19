@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gatekeeper — approve what your agents may do, nothing more</title>
+<style>
+  :root { --ink:#17202b; --muted:#5b6b7c; --line:#dde4ec; --bg:#f6f8fa; --card:#fff;
+          --ok:#0e7a4d; --bad:#b3261e; --warn:#9a6700; --accent:#1f4fd8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:28px 24px 20px; }
+  .wrap { max-width:920px; margin:0 auto; padding:0 24px; }
+  header .wrap { padding:0; }
+  h1 { font-size:26px; margin:0 0 6px; letter-spacing:-.02em; }
+  .sub { color:var(--muted); max-width:640px; margin:0; }
+  .mode { display:inline-block; margin-top:12px; padding:3px 10px; border:1px solid var(--line);
+          border-radius:999px; font-size:12.5px; color:var(--muted); background:var(--bg); }
+  .mode b { color:var(--ink); }
+  main { padding:24px 0 64px; }
+  .counts { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 18px; }
+  .counts span { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 12px; font-size:13px; color:var(--muted); }
+  .counts b { color:var(--ink); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:14px; }
+  .card h2 { font-size:16.5px; margin:0; }
+  .head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .status { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; }
+  .pending{color:var(--warn)} .approved{color:var(--ok)} .rejected,.revoked{color:var(--bad)} .expired{color:var(--muted)}
+  .reason { color:var(--muted); margin:8px 0 12px; }
+  .scope { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin:12px 0; }
+  .scope div { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 12px; }
+  .scope dt { font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 2px; }
+  .scope dd { margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; word-break:break-all; }
+  .risk { border-left:3px solid var(--warn); background:#fff8e6; padding:8px 12px; font-size:13.5px; margin:10px 0; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  button { font:inherit; font-size:14px; padding:8px 16px; border-radius:8px; border:1px solid var(--line);
+           background:var(--card); cursor:pointer; }
+  button:hover { border-color:#b9c6d4; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.danger { color:var(--bad); }
+  .result { margin-top:12px; font-size:13.5px; padding:10px 12px; border-radius:8px; display:none; white-space:pre-wrap;
+            font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .result.ok { display:block; background:#e9f6ef; border:1px solid #bfe3d0; }
+  .result.err { display:block; background:#fdecea; border:1px solid #f3c6c2; }
+  h3.section { font-size:13px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin:30px 0 10px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:13px; }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; }
+  td.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; word-break:break-all; }
+  .empty { color:var(--muted); font-size:14px; }
+  footer { color:var(--muted); font-size:13px; padding:0 0 40px; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Gatekeeper</h1>
+  <p class="sub">Your agents ask first. You approve a function, a host list, and a time window —
+  that approval becomes a Terminal&nbsp;3 member-delegation grant. Anything outside it is refused
+  by the network, not by a prompt. Revoke any time.</p>
+  <span class="mode" id="mode">loading…</span>
+</div></header>
+<main><div class="wrap">
+  <div class="counts" id="counts"></div>
+  <div id="requests"></div>
+  <h3 class="section">Standing delegation policy</h3>
+  <div id="policy"></div>
+  <h3 class="section">Audit trail</h3>
+  <div id="audit"></div>
+</div></main>
+<footer><div class="wrap">
+  Built on Terminal 3 ADK-TS (<code>@terminal3/t3n-sdk</code>): approval writes grant rows with
+  <code>updateMemberDelegation</code>, the agent calls through <code>invoke()</code>, revocation removes the rows.
+  Docs: <a href="https://docs.terminal3.io/developers/adk/get-started/member-delegation">Member Delegation</a>.
+</div></footer>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ttl = (s) => s >= 86400 ? (s/86400) + " day(s)" : s >= 3600 ? (s/3600) + " hour(s)" : s + "s";
+const risks = (r) => {
+  const out = [];
+  if (r.hosts.some((h) => h.includes("*"))) out.push("wildcard host — the contract could call anywhere");
+  if (r.scopes.some((s) => s.endsWith("/*") || s === "*")) out.push("wildcard data scope");
+  if (r.ttlSecs > 7 * 86400) out.push("window longer than a week");
+  if (r.functions.includes("*")) out.push("all functions on the contract");
+  return out;
+};
+
+async function act(id, action, body = {}) {
+  const el = document.getElementById("result-" + id);
+  const res = await fetch(`/api/requests/${id}/${action}`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  el.className = "result " + (data.ok ? "ok" : "err");
+  el.textContent = data.ok
+    ? (action === "approve" ? `Grant written: ${data.grants.length} row(s), one per function.\n` + data.grants.map((g) =>
+        `  ${g.function}  hosts=[${g.allowed_hosts.join(", ")}]  until ${new Date(g.window.valid_until_secs * 1000).toLocaleString()}`).join("\n")
+      : action === "invoke" ? `Agent call succeeded inside the approved scope: ${JSON.stringify(data.result)}`
+      : action === "revoke" ? "Grant rows removed. The agent's next call will be refused."
+      : "Request rejected. No grant was written.")
+    : `Refused: ${data.error}`;
+  if (action !== "invoke" || !data.ok) setTimeout(load, 900); else load();
+}
+
+async function load() {
+  const s = await (await fetch("/api/state")).json();
+  $("#mode").innerHTML = s.mode === "live"
+    ? "Mode: <b>live T3N testnet</b> — grants are written to the network"
+    : "Mode: <b>local demo</b> — same delegation rules enforced locally; set T3N_API_KEY to write grants to T3N testnet";
+  $("#counts").innerHTML = Object.entries(s.counts).map(([k, v]) => `<span><b>${v}</b> ${k}</span>`).join("");
+  $("#requests").innerHTML = s.requests.map((r) => {
+    const risk = risks(r);
+    return `<article class="card" id="card-${esc(r.id)}">
+      <div class="head"><h2>${esc(r.agentName)}</h2><span class="status ${r.status}">${r.status}</span></div>
+      <p class="reason">${esc(r.reason)}</p>
+      <dl class="scope">
+        <div><dt>Contract</dt><dd>${esc(r.contractId)}</dd></div>
+        <div><dt>Functions</dt><dd>${esc(r.functions.join(", "))}</dd></div>
+        <div><dt>May call hosts</dt><dd>${esc(r.hosts.join(", ") || "none")}</dd></div>
+        <div><dt>Data scopes (read)</dt><dd>${esc(r.scopes.join(", ") || "none")}</dd></div>
+        <div><dt>Window if approved</dt><dd>${ttl(r.ttlSecs)}</dd></div>
+        <div><dt>Agent DID</dt><dd>${esc(r.agentDid)}</dd></div>
+      </dl>
+      ${risk.length ? `<div class="risk"><b>Check before approving:</b> ${esc(risk.join("; "))}.</div>` : ""}
+      <div class="actions">
+        ${r.status === "pending" ? `
+          <button class="primary" onclick="act('${r.id}','approve')">Approve ${ttl(r.ttlSecs)}</button>
+          <button class="danger" onclick="act('${r.id}','reject',{why:'scope too broad'})">Reject</button>
+          <button onclick="act('${r.id}','invoke')">Try agent call before approval</button>` : ""}
+        ${r.status === "approved" ? `
+          <button class="primary" onclick="act('${r.id}','invoke')">Run agent call inside scope</button>
+          <button onclick="act('${r.id}','invoke',{host:'evil.example.net'})">Try unapproved host</button>
+          <button class="danger" onclick="act('${r.id}','revoke')">Revoke now</button>` : ""}
+        ${r.status === "revoked" || r.status === "rejected" || r.status === "expired" ? `
+          <button onclick="act('${r.id}','invoke')">Try agent call now</button>` : ""}
+      </div>
+      <div class="result" id="result-${esc(r.id)}"></div>
+    </article>`;
+  }).join("");
+  const rows = Array.isArray(s.policy) ? s.policy : (s.policy?.grants ?? []);
+  $("#policy").innerHTML = rows.length
+    ? `<table><tr><th>Grantee</th><th>Contract</th><th>Function</th><th>Hosts</th><th>Valid until</th></tr>${
+        rows.map((g) => `<tr><td class="mono">${esc(g.grantee)}</td><td class="mono">${esc(g.contract_id)}</td>
+          <td class="mono">${esc(g.function)}</td><td class="mono">${esc((g.allowed_hosts ?? []).join(", "))}</td>
+          <td>${g.window?.valid_until_secs ? new Date(g.window.valid_until_secs * 1000).toLocaleString() : "—"}</td></tr>`).join("")}</table>`
+    : `<p class="empty">No standing grants. Agents can call nothing on your behalf right now — that is the default.</p>`;
+  $("#audit").innerHTML = s.audit.length
+    ? `<table><tr><th>When</th><th>Request</th><th>Event</th></tr>${
+        s.audit.map((a) => `<tr><td>${new Date(a.at).toLocaleTimeString()}</td><td class="mono">${esc(a.id)}</td><td>${esc(a.event)}</td></tr>`).join("")}</table>`
+    : `<p class="empty">No decisions yet.</p>`;
+}
+load();
+</script>
+</body>
+</html>
