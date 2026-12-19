@@ -10,7 +10,7 @@ the agent files a request (function + hosts + time window), a human approves in
 an inbox, and that approval becomes a @terminal3io member-delegation grant — so
 the network refuses anything outside the scope, not a prompt.
 
-Demo + code: <REPO_URL>
+Demo + code: https://github.com/noivan0/terminal3-gatekeeper
 Feedback wanted from anyone running agents on real user data: what would make
 you trust an approval inbox with delegation?
 
@@ -22,7 +22,7 @@ updateMemberDelegation), agents call through invoke(), revocation removes rows.
 Local demo enforces the same refusal codes; live walkthrough script is in the
 repo. I'd value feedback on the grant UX: is function+host+window the right
 unit for a human decision, or do you need scope-level toggles too?
-Repo: <REPO_URL>
+Repo: https://github.com/noivan0/terminal3-gatekeeper
 
 ## Post 3 — Developer community (dev.to / Show HN style)
 
@@ -35,7 +35,7 @@ that becomes a Terminal 3 member-delegation grant. Before approval the call is
 refused (function_not_delegated), outside the host list egress is denied,
 revocation is immediate, expiry is automatic. Includes a deliberately
 over-broad request the UI flags before you decide. Code, tests (10/10), and a
-live-testnet walkthrough script: <REPO_URL>. Honest status: live run is gated
+live-testnet walkthrough script: https://github.com/noivan0/terminal3-gatekeeper. Honest status: live run is gated
 on claiming a developer key (work-email sign-in); local mode enforces identical
 rules and is labelled as such.
 
