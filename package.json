@@ -1,0 +1,13 @@
+{
+  "name": "terminal3-gatekeeper",
+  "version": "1.0.0",
+  "description": "Approval inbox for AI agents: approvals become Terminal 3 member-delegation grants (scoped, time-boxed, revocable).",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/gate.test.mjs",
+    "live": "node scripts/live-demo.mjs"
+  },
+  "license": "MIT",
+  "dependencies": { "@terminal3/t3n-sdk": "^5.49.0" }
+}
