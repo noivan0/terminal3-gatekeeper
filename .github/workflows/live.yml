@@ -8,11 +8,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Build agent-vault-starter WASM contract
+        run: |
+          rustup target add wasm32-wasip2
+          git clone --depth 1 https://github.com/Terminal-3/agent-vault-starter ../agent-vault-starter
+          cd ../agent-vault-starter
+          cargo build --target wasm32-wasip2 --release
+          ls -lh target/wasm32-wasip2/release/agent_vault_starter.wasm
       - run: npm ci
-      - name: Run live walkthrough
+      - name: Run live vault proof (register -> map -> store -> grant -> invoke -> revoke)
         env:
           T3N_API_KEY: ${{ secrets.T3N_API_KEY }}
-        run: set -o pipefail; npm run live 2>&1 | tee live-output.txt
+          WASM_PATH: ../agent-vault-starter/target/wasm32-wasip2/release/agent_vault_starter.wasm
+        run: set -o pipefail; npm run live:vault 2>&1 | tee live-output.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
