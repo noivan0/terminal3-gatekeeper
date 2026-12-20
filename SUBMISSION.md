@@ -61,7 +61,6 @@ https://github.com/noivan0/terminal3-gatekeeper
   agent `invoke()` attempted (404 — demo vault contract not deployed,
   expected), grant revoked and read back. Full output in the run's
   `live-output` artifact.
-  consumed. Do not submit traction numbers that have not happened.]
 
 ## Traction evidence (attach what is real at submission time)
 - Build log with dated, verifiable entries: BUILD_LOG.md in the repo.
