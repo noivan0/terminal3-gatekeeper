@@ -52,10 +52,15 @@ https://github.com/noivan0/terminal3-gatekeeper
 - Run locally: `npm install && npm start` → http://localhost:4173 (local demo
   mode enforces the same delegation rules and is labelled as such in the UI)
 - Tests: `npm test` — 10/10 passing
-- Live testnet walkthrough: `T3N_API_KEY=<key> npm run live`
-  [After the account holder claims the self-serve key and the live run
-  completes, replace this line with the real evidence: authenticated DID,
-  organisation DID, agent DID, grant read-back, invoke result, credits
+- Live testnet walkthrough: **completed 2026-12-20** via GitHub Actions
+  (run 50635701804, success). Authenticated DID
+  `did:t3n:4a38b5c0d69e8019d63dfd3f5d1103c4a8561eb8`, organisation
+  `did:t3n:e5df578111db36e4c24c12dc1f0f59e9a289627d`, agent created and
+  funded 5 credits, approval grant written with
+  `updateMemberDelegation` and read back via `getMemberDelegation`,
+  agent `invoke()` attempted (404 — demo vault contract not deployed,
+  expected), grant revoked and read back. Full output in the run's
+  `live-output` artifact.
   consumed. Do not submit traction numbers that have not happened.]
 
 ## Traction evidence (attach what is real at submission time)
