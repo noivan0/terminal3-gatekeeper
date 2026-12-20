@@ -58,17 +58,24 @@ https://github.com/noivan0/terminal3-gatekeeper
   `did:t3n:e5df578111db36e4c24c12dc1f0f59e9a289627d`, agent created and
   funded 5 credits, approval grant written with
   `updateMemberDelegation` and read back via `getMemberDelegation`,
-  agent `invoke()` attempted (404 — demo vault contract not deployed,
-  expected), grant revoked and read back. Full output in the run's
-  `live-output` artifact.
+  agent `invoke()` attempted (404 at that stage — vault contract not yet
+  deployed), grant revoked and read back.
 
 ## Traction evidence (attach what is real at submission time)
 - Build log with dated, verifiable entries: BUILD_LOG.md in the repo.
-- [Dashboard screenshot: inbox counts + standing policy + audit trail.]
-- [T3N credits consumed across unique DIDs, from the live run.]
-- [Links to build-in-public posts tagging @terminal3io and the Developer
-  Telegram, with platform-reported impressions/engagement.]
-- [Real user feedback, quoted with permission.]
+- Live vault proof **completed 2026-12-21** via GitHub Actions run
+  50675772962 (success, LIVE_VAULT_OK): agent-vault-starter WASM registered
+  as `z:4a38b5c0d69e8019d63dfd3f5d1103c4a8561eb8:vault` (contract_id 1332,
+  version 0.1.0), private map created (readers/writers restricted to 1332),
+  fictional record stored. Agent `did:t3n:20f1db0d5c3fc89815f382d8cce8cf981f589fb0`
+  (funded 5 credits) refused before approval (403); Gatekeeper approval
+  granted exactly one function (`check`, no hosts, no scopes, 1-hour
+  window), written and read back; stateless `invoke()` returned yes/no
+  answers only (all six true, no values disclosed); ungranted `store`
+  refused (403); grant revoked, read back empty, next `check` refused
+  (403). Owner balance 19171.953817 → 17114.889453 test credits
+  (2057.064364 consumed across the run). Inbox screenshot:
+  docs/media/gatekeeper-inbox.png.
 
 ## Team
 Solo builder (DoraHacks account: noivan / OGAMDO).
