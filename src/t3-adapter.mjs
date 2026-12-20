@@ -73,10 +73,11 @@ export class LiveAdapter {
   async connect() {
     if (this.client) return this.did;
     setEnvironment(this.env);
-    await loadWasmComponent();
+    const wasmComponent = await loadWasmComponent();
     const address = eth_get_address(this.apiKey);
     this.client = new T3nClient({
       baseUrl: NODE_URLS[this.env],
+      wasmComponent,
       trustAnchor: await resolveTrustAnchor(this.env),
       handlers: { EthSign: metamask_sign(address, undefined, this.apiKey) },
     });
