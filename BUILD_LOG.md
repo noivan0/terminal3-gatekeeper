@@ -53,6 +53,6 @@ sourced (repo stars/issues, quoted feedback, T3N credit consumption across DIDs)
       not deployed), revoke/read-back. SDK fixes along the way: Node 24,
       wasmComponent pass-through, canonical z:<org-tid>:vault contract id,
       revoke target wire shape.
-- [ ] Post build-in-public updates (tag @terminal3io), collect feedback, quote it
-      here with permission.
-- [ ] Submit on DoraHacks before 2026-12-24T15:59Z.
+- [x] Submitted on DoraHacks 2026-12-21: https://dorahacks.io/build/55698
+      ("Build Submitted!", under review, editable before judging). Owner
+      decided against build-in-public posts; submission only.
