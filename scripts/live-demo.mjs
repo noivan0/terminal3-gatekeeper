@@ -40,7 +40,7 @@ console.log("agent funded: 5 credits");
 const gate = new ApprovalGate();
 gate.propose({
   id: "live-1", agentDid, agentName: "Gatekeeper demo agent",
-  contractId: process.env.CONTRACT_ID ?? "z:demo:vault",
+  contractId: process.env.CONTRACT_ID ?? `z:${orgDid.replace("did:t3n:", "")}:vault`,
   functions: [process.env.CONTRACT_FUNCTION ?? "check"],
   hosts: [process.env.ALLOWED_HOST ?? "api.example.com"],
   scopes: ["profile/email"], ttlSecs: 3600,
