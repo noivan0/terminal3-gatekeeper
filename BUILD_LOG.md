@@ -56,3 +56,8 @@ sourced (repo stars/issues, quoted feedback, T3N credit consumption across DIDs)
 - [x] Submitted on DoraHacks 2026-12-21: https://dorahacks.io/build/55698
       ("Build Submitted!", under review, editable before judging). Owner
       decided against build-in-public posts; submission only.
+
+- [x] Live vault proof 2026-12-21 (run 50675772962, LIVE_VAULT_OK):
+      contract z:4a38b5c0…:vault id 1332 v0.1.0, store, 403 before grant,
+      check-only grant, invoke yes/no all true, store 403, revoke,
+      403 after revoke, balance 19171.95 → 17114.89 (2057.06 consumed).
