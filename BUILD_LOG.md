@@ -47,8 +47,12 @@ sourced (repo stars/issues, quoted feedback, T3N credit consumption across DIDs)
 
 ## Next
 
-- [ ] Account holder claims T3N key → run live walkthrough → log real DID/credit
-      evidence here and in the submission dashboard.
+- [x] Live walkthrough completed 2026-12-20 (Actions run 50635701804):
+      authenticated DID did:t3n:4a38b5c0…, org did:t3n:e5df5781…, agent
+      created+funded, grant write/read-back, invoke attempt (404, contract
+      not deployed), revoke/read-back. SDK fixes along the way: Node 24,
+      wasmComponent pass-through, canonical z:<org-tid>:vault contract id,
+      revoke target wire shape.
 - [ ] Post build-in-public updates (tag @terminal3io), collect feedback, quote it
       here with permission.
 - [ ] Submit on DoraHacks before 2026-12-24T15:59Z.
