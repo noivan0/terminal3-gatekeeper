@@ -96,7 +96,7 @@ export class LiveAdapter {
 
   async removeGrants(remove) {
     await this.connect();
-    await this.client.removeMemberDelegationGrants(remove);
+    await this.client.removeMemberDelegationGrants(remove.map(({grantee, contract_id}) => ({grantee, contract_id})));
     const policy = await this.client.getMemberDelegation();
     return { removed: remove.length, policySize: (policy?.grants ?? []).length };
   }
