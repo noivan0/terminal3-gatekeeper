@@ -21,37 +21,61 @@ export class DelegationDenied extends Error {
 }
 
 const keyOf = (g) => `${g.grantee}|${g.contract_id}|${g.function}`;
+// DNS canonical form: case-insensitive, trailing dot is the same host.
+const canonHost = (h) => String(h).trim().toLowerCase().replace(/\.$/, "");
 
+// Reference-counted rows: several owners may hold rows for the same
+// (grantee, contract, function); removing one owner's rows never deletes
+// another's. (The gate additionally refuses overlapping live approvals,
+// so on the live network — where rows are keyed the same way — revocation
+// can never kill a neighbour's grant either.)
 export class MockAdapter {
   constructor() { this.mode = "mock"; this.policy = new Map(); this.calls = []; }
 
-  async applyGrants(grants) {
-    for (const g of grants) this.policy.set(keyOf(g), g);
-    return { written: grants.length, policySize: this.policy.size };
+  async applyGrants(grants, ownerId = "default") {
+    for (const g of grants) {
+      const k = keyOf(g);
+      if (!this.policy.has(k)) this.policy.set(k, new Map());
+      this.policy.get(k).set(ownerId, g);
+    }
+    return { written: grants.length, policySize: this.#size() };
   }
 
-  async removeGrants(remove) {
-    for (const r of remove) this.policy.delete(keyOf(r));
-    return { removed: remove.length, policySize: this.policy.size };
+  async removeGrants(remove, ownerId = null) {
+    for (const r of remove) {
+      const owners = this.policy.get(keyOf(r));
+      if (!owners) continue;
+      if (ownerId === null) owners.clear(); else owners.delete(ownerId);
+      if (owners.size === 0) this.policy.delete(keyOf(r));
+    }
+    return { removed: remove.length, policySize: this.#size() };
   }
 
-  async getPolicy() { return [...this.policy.values()]; }
+  #size() { let n = 0; for (const owners of this.policy.values()) n += owners.size; return n; }
 
-  // Simulates the node's delegated invoke() check.
+  async getPolicy() { return [...this.policy.values()].flatMap((owners) => [...owners.values()]); }
+
+  // Simulates the node's delegated invoke() check, with deterministic
+  // error precedence: no grant > expired/not-yet-valid > egress denied.
+  // A call succeeds iff some live grant covers function, window and host.
   async agentInvoke({ agentDid, contractId, function: fn, host, nowSecs = Math.floor(Date.now() / 1000) }) {
-    const grant = this.policy.get(`${agentDid}|${contractId}|${fn}`)
-      ?? this.policy.get(`${agentDid}|${contractId}|*`);
-    if (!grant) {
+    const candidates = [
+      ...(this.policy.get(`${agentDid}|${contractId}|${fn}`)?.values() ?? []),
+      ...(this.policy.get(`${agentDid}|${contractId}|*`)?.values() ?? []),
+    ];
+    if (candidates.length === 0) {
       throw new DelegationDenied("function_not_delegated",
         `Forbidden (function_not_delegated): ${agentDid} not permitted to act on behalf of the data owner for ${contractId}/${fn}`);
     }
-    if (grant.window?.valid_from_secs && nowSecs < grant.window.valid_from_secs) {
-      throw new DelegationDenied("member_delegation_not_yet_valid", "grant window has not started");
+    const inWindow = candidates.filter((g) =>
+      (g.window?.valid_from_secs == null || nowSecs >= g.window.valid_from_secs) &&
+      (g.window?.valid_until_secs == null || nowSecs < g.window.valid_until_secs));
+    if (inWindow.length === 0) {
+      const notYet = candidates.some((g) => g.window?.valid_from_secs != null && nowSecs < g.window.valid_from_secs);
+      throw new DelegationDenied(notYet ? "member_delegation_not_yet_valid" : "member_delegation_expired",
+        notYet ? "grant window has not started" : "grant window has expired");
     }
-    if (grant.window?.valid_until_secs && nowSecs >= grant.window.valid_until_secs) {
-      throw new DelegationDenied("member_delegation_expired", "grant window has expired");
-    }
-    if (host && !(grant.allowed_hosts ?? []).includes(host)) {
+    if (host && !inWindow.some((g) => (g.allowed_hosts ?? []).map(canonHost).includes(canonHost(host)))) {
       throw new DelegationDenied("host/http.egress_denied", `egress to ${host} is not in allowed_hosts`);
     }
     const result = { ok: true, contract: contractId, function: fn, host: host ?? null, at: nowSecs };
