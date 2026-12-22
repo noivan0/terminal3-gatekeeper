@@ -30,6 +30,31 @@ outside the scope you approved.
 6. Revoke the first grant. The agent's next call is refused again. Every step is in
    the audit trail.
 
+## Live on T3N testnet — traction evidence
+
+Gatekeeper is not a mockup: the full approval flow runs against Terminal 3
+testnet, repeatably, from GitHub Actions. Each run creates a **new agent DID**,
+funds it, is refused before approval (403), receives a Gatekeeper approval for
+exactly one function (`check`, no hosts, no scopes, 1-hour window), gets
+yes/no answers only from `invoke()`, is refused the ungranted `store` function
+(403), then has the grant revoked and is refused again (403).
+
+| Run (UTC) | Agent DID | Contract | Credits consumed | Result |
+|---|---|---|---|---|
+| [2026-12-21](https://github.com/noivan0/terminal3-gatekeeper/actions/runs/50675772962) | `did:t3n:20f1db0d…89fb0` | `z:4a38b5c0…:vault` id 1332 v0.1.0 | 2,057.06 | `LIVE_VAULT_OK` |
+| [2026-12-22](https://github.com/noivan0/terminal3-gatekeeper/actions/runs/51057417626) | `did:t3n:f1f5b8a6…64693` | `z:4a38b5c0…:vault` id 1366 v0.1.1 | 1,927.03 | `LIVE_VAULT_OK` |
+
+- **Unique DIDs so far:** owner `did:t3n:4a38b5c0…1103c4`, organisation
+  `did:t3n:e5df5781…627d`, plus one new agent DID per live run (two above).
+- **Credits consumed across the two vault runs: 3,984.09 test credits**
+  (owner balance 19,171.95 → 15,167.78; per-run balances in BUILD_LOG.md).
+- **Stated plainly:** this adoption is builder-run live usage proving the
+  product end to end on the real network — no external users are claimed.
+  The same flow is open to any developer with a self-serve T3N key (below).
+- Demo video (63s, real running UI): [docs/media/gatekeeper-demo.mp4](docs/media/gatekeeper-demo.mp4)
+
+![Gatekeeper approval inbox](docs/media/gatekeeper-inbox.png)
+
 ## Run it
 
 ```bash
