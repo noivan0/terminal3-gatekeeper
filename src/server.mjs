@@ -63,13 +63,13 @@ export function handler({ gate, adapter }) {
         const body = await readBody(req);
         if (action === "approve") {
           const grants = gate.approve(id);
-          const written = await adapter.applyGrants(grants);
+          const written = await adapter.applyGrants(grants, id);
           return json(res, 200, { ok: true, grants, written });
         }
         if (action === "reject") return json(res, 200, { ok: true, request: gate.reject(id, body.why ?? "") });
         if (action === "revoke") {
           const intent = gate.revoke(id);
-          const removed = await adapter.removeGrants(intent.remove);
+          const removed = await adapter.removeGrants(intent.remove, id);
           return json(res, 200, { ok: true, removed });
         }
         if (action === "invoke") {
