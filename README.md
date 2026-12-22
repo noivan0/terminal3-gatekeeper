@@ -60,7 +60,7 @@ yes/no answers only from `invoke()`, is refused the ungranted `store` function
 ```bash
 npm install
 npm start          # http://localhost:4173 — local demo, no key needed
-npm test           # 10 tests: grant fan-out, refusal paths, revocation, expiry
+npm test           # 19 tests: 10 unit + 9 adversarial/property (below)
 ```
 
 Local demo mode enforces the same delegation rules in memory (same refusal codes),
@@ -113,6 +113,24 @@ Grant rows are the flat snake_case wire shape: `grantee`, `contract_id`, `functi
 - `public/index.html` — the inbox UI
 - `scripts/live-demo.mjs` — end-to-end live testnet walkthrough
 - `test/gate.test.mjs` — 10 tests
+- `test/hardening.test.mjs` — 9 adversarial tests (below)
+
+## Adversarial hardening — determinism under attack
+
+We attacked our own v1; every row below reproduced before it was fixed:
+
+| Attack (reproduced on v1) | Fix |
+|---|---|
+| Two approved requests sharing (agent, contract, function): revoking one **silently killed the other** while it still showed "approved" | Exactly one live grant per (agent, contract, function) — overlapping approvals refused until revoke/expiry; adapter rows reference-counted per owner as defence in depth |
+| `*` function + `*` host + `profile/../admin` scope + **10-year TTL** all approvable | Policy ceilings at approval: max TTL 7 days, wildcards refused (broad requests can be filed and risk-flagged, never granted); traversal/encoding scopes refused at proposal |
+| Host matching was exact-string: `API.EXAMPLE.COM.` ≠ `api.example.com` (mock/network divergence), scheme/port/path forms unvalidated | DNS canonicalization on grant and invoke; bare-hostname validation; subdomains and lookalike suffixes still denied |
+| Audit log was a rewritable array | Hash-chained entries, `verifyAuditChain()` |
+
+Proof: seeded fuzz of **4,000 random propose/approve/revoke/expire/invoke
+operations** checked against an independent reference model — invoke
+succeeds iff a live grant covers function+host+window, zero mismatches —
+plus a determinism replay test (same op sequence → byte-identical audit
+and policy). `npm test` — 19/19 offline.
 
 ## Prior work, stated plainly
 
