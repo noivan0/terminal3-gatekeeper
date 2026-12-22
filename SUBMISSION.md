@@ -77,5 +77,16 @@ https://github.com/noivan0/terminal3-gatekeeper
   (2057.064364 consumed across the run). Inbox screenshot:
   docs/media/gatekeeper-inbox.png.
 
+- Live vault proof **repeated 2026-12-22** via GitHub Actions run
+  51057417626 (success, LIVE_VAULT_OK): new agent
+  `did:t3n:f1f5b8a65670eb57b9476bb99dbf649c51d64693` (funded 5 credits),
+  contract `z:4a38b5c0…:vault` id 1366 v0.1.1, refused before approval
+  (403), check-only 1-hour grant written and read back, `invoke()` yes/no
+  all true, ungranted `store` refused (403), revoked, next `check` refused
+  (403). Balance 17094.809844 → 15167.781856 (1927.027988 consumed).
+  Cumulative: 3984.09 test credits across two vault runs; unique DIDs =
+  owner + organisation + 2 agent DIDs. Stated plainly: builder-run live
+  usage, no external users claimed.
+
 ## Team
 Solo builder (DoraHacks account: noivan / OGAMDO).
