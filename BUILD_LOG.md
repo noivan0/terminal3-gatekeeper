@@ -61,3 +61,11 @@ sourced (repo stars/issues, quoted feedback, T3N credit consumption across DIDs)
       contract z:4a38b5c0…:vault id 1332 v0.1.0, store, 403 before grant,
       check-only grant, invoke yes/no all true, store 403, revoke,
       403 after revoke, balance 19171.95 → 17114.89 (2057.06 consumed).
+- [x] Live vault proof repeated 2026-12-22 (Actions run 51057417626,
+      LIVE_VAULT_OK): new agent DID did:t3n:f1f5b8a6…, contract
+      z:4a38b5c0…:vault id 1366 v0.1.1, 403 before grant, check-only grant
+      read back, invoke yes/no all true, store 403, revoke, 403 after
+      revoke, balance 17094.81 → 15167.78 (1927.03 consumed). Cumulative
+      across both vault runs: 3984.09 test credits, 2 agent DIDs + owner +
+      organisation DIDs. README now carries the traction-evidence table and
+      inbox screenshot (judges land on the repo first).
